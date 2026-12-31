@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#030406" />
+  <title>Ignes v1.0.0 — Android Car Head-Unit Launcher &amp; APK Download</title>
+  <meta name="description" content="Ignes (app.ignes.panel) — an offline-first Android car head-unit launcher and interactive dashboard designed for 1024×600 and 1280×720 landscape panels." />
+
+  <style>
+    :root {
+      --bg: #030406;
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f5f7fa;
+      --muted: rgba(235, 240, 248, 0.68);
+      --dim: rgba(235, 240, 248, 0.45);
+      --accent: #0A84FF;
+      --accent-rgb: 10, 132, 255;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(var(--accent-rgb), 0.16), transparent 65%),
+        var(--bg);
+      line-height: 1.55;
+      overflow-x: hidden;
+      transition: background 0.35s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; color: inherit; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.9em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .glass {
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.065), rgba(11, 14, 21, 0.78));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ffffff 0%, #dce6f5 50%, #a9b8cf 100%);
+      color: #05070a;
+      box-shadow: 0 10px 30px rgba(var(--accent-rgb), 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 38px rgba(var(--accent-rgb), 0.45);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: var(--text);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Navigation */
+    .nav {
+      position: sticky;
+      top: 14px;
+      z-index: 100;
+      width: min(1120px, calc(100% - 28px));
+      margin: 14px auto 0;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(9, 12, 18, 0.74);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      font-size: 15px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0b1220, #05070c);
+      border: 1px solid rgba(var(--accent-rgb), 0.65);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.35);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      list-style: none;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: #fff; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 76px 0 48px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(var(--accent-rgb), 0.12);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.4rem);
+      font-weight: 750;
+      letter-spacing: -0.04em;
+      line-height: 1.03;
+      margin-bottom: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #b3c0d4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 0 auto 26px;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.5vw, 1.12rem);
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--dim);
+    }
+
+    section { padding: 48px 0; }
+
+    .section-head {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 28px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.7rem, 3.4vw, 2.35rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+
+    .section-head p { color: var(--muted); font-size: 15px; }
+
+    /* Interactive Preview */
+    .dash-wrap { padding: 16px; }
+
+    .dash-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.active {
+      background: rgba(var(--accent-rgb), 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .dot-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .headunit {
+      display: grid;
+      grid-template-columns: 72px 1.3fr 0.9fr;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb), 0.16), #05070c 74%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .hu-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .hu-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .hu-icons {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 10px 0;
+    }
+
+    .hu-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hu-center {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .hu-speed-hero {
+      padding: 18px 16px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb), 0.16), rgba(0, 0, 0, 0.42));
+      border: 1px solid rgba(var(--accent-rgb), 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hu-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .hu-stat {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .hu-stat span { display: block; font-size: 10px; color: var(--dim); text-transform: uppercase; }
+    .hu-stat strong { font-size: 15px; }
+
+    /* Highlights Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 14px;
+    }
+
+    .card { padding: 20px; }
+    .card h3 { font-size: 16px; margin-bottom: 6px; color: #fff; }
+    .card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Download + APK Details */
+    .download-card {
+      padding: clamp(24px, 4vw, 40px);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(var(--accent-rgb), 0.18), transparent 55%),
+        linear-gradient(155deg, rgba(255, 255, 255, 0.075), rgba(8, 10, 15, 0.94));
+    }
+
+    .apk-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .apk-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .apk-table td:first-child { color: var(--dim); width: 42%; }
+    .apk-table td:last-child { font-weight: 600; word-break: break-all; }
+
+    .copy-btn {
+      margin-left: 8px;
+      padding: 2px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+    }
+
+    /* Install & Notes */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .step { padding: 20px; }
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(var(--accent-rgb), 0.18);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .notes-box {
+      padding: 22px;
+      margin-top: 20px;
+      font-size: 13.5px;
+      color: var(--muted);
+      display: grid;
+      gap: 10px;
+    }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 28px 0;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--dim);
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 840px) {
+      .nav-links { display: none; }
+      .headunit { grid-template-columns: 1fr; }
+      .hu-dock { flex-direction: row; }
+      .hu-icons { flex-direction: row; margin: 0; }
+      .download-card { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <a href="#top" class="brand">
+      <span class="brand-mark">Z</span>
+      <span>IGNES</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#preview">Preview</a></li>
+      <li><a href="#highlights">Highlights</a></li>
+      <li><a href="#download">APK Details</a></li>
+      <li><a href="#install">Install</a></li>
+    </ul>
+    <a href="https://www.mediafire.com/file/wdr7uunif66ds76/Ignes.apk/file" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="padding:8px 18px; font-size:13px;">
+      Download v1.0.0
+    </a>
+  </nav>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <header class="hero">
+      <span class="eyebrow">Ignes v1.0.0 — Initial Release · app.ignes.panel</span>
+      <h1>IGNES.<br />OFFLINE CAR COCKPIT.</h1>
+      <p>
+        An offline-first Android car head-unit launcher and interactive dashboard designed for <code>1024×600</code> and <code>1280×720</code> landscape panels.
+      </p>
+
+      <div class="hero-actions">
+        <a href="https://www.mediafire.com/file/wdr7uunif66ds76/Ignes.apk/file" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download Ignes.apk (7.21 MB)
+        </a>
+        <a href="#highlights" class="btn btn-glass">Explore Features</a>
+      </div>
+
+      <div class="hero-badges">
+        <span>• Android 6.0 – 14</span>
+        <span>• 32 Studio Cars</span>
+        <span>• 7 Colour Themes</span>
+        <span>• 1024×600 / 1280×720</span>
+      </div>
+    </header>
+
+    <!-- Compact Interactive Preview -->
+    <section id="preview">
+      <div class="section-head">
+        <h2>Interactive Theme Preview</h2>
+        <p>Preview all 7 calibrated colour themes inside the Ignes head-unit layout (offline demo telemetry).</p>
+      </div>
+
+      <div class="glass dash-wrap">
+        <div class="dash-toolbar">
+          <span style="font-size:13px; font-weight:600; color:var(--muted);">Active Theme: <strong id="activeThemeName" style="color:#fff;">Classic</strong></span>
+          <div class="pill-group" id="themeSwitcher">
+            <button class="pill active" data-name="Classic" data-hex="#0A84FF" data-rgb="10,132,255"><span class="dot-swatch" style="background:#0A84FF"></span>Classic</button>
+            <button class="pill" data-name="Ember" data-hex="#FF6A2B" data-rgb="255,106,43"><span class="dot-swatch" style="background:#FF6A2B"></span>Ember</button>
+            <button class="pill" data-name="Racing Red" data-hex="#FF3B30" data-rgb="255,59,48"><span class="dot-swatch" style="background:#FF3B30"></span>Racing Red</button>
+            <button class="pill" data-name="Amber" data-hex="#FFB020" data-rgb="255,176,32"><span class="dot-swatch" style="background:#FFB020"></span>Amber</button>
+            <button class="pill" data-name="Ice Blue" data-hex="#4FC8FF" data-rgb="79,200,255"><span class="dot-swatch" style="background:#4FC8FF"></span>Ice Blue</button>
+            <button class="pill" data-name="Green" data-hex="#3DDC84" data-rgb="61,220,132"><span class="dot-swatch" style="background:#3DDC84"></span>Green</button>
+            <button class="pill" data-name="Violet" data-hex="#A57BFF" data-rgb="165,123,255"><span class="dot-swatch" style="background:#A57BFF"></span>Violet</button>
+          </div>
+        </div>
+
+        <div class="headunit">
+          <div class="hu-box hu-dock">
+            <strong id="dashClock">09:42</strong>
+            <div class="hu-icons" aria-hidden="true">
+              <div class="hu-icon">⌂</div>
+              <div class="hu-icon">➤</div>
+              <div class="hu-icon">♫</div>
+              <div class="hu-icon">⚙</div>
+            </div>
+            <span style="font-size:10px;">DEMO</span>
+          </div>
+
+          <div class="hu-box hu-center">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <strong style="font-size:18px;">Ignes Cockpit</strong>
+                <div style="font-size:12px; color:var(--accent);">32 Studio Cars · 12 Paint Presets · 6 Alloy Styles</div>
+              </div>
+              <span style="font-size:12px; color:var(--muted);">127.0.0.1 Offline</span>
+            </div>
+
+            <div class="hu-speed-hero">
+              <div>
+                <div style="font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:0.08em;">Simulated Speed</div>
+                <div style="font-size:38px; font-weight:800; line-height:1.1;">78 <span style="font-size:14px; font-weight:500; color:var(--muted);">km/h</span></div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:0.08em;">Sport Tachometer</div>
+                <div style="font-size:24px; font-weight:700; color:var(--accent);">2,450 RPM</div>
+              </div>
+            </div>
+
+            <div class="hu-stats">
+              <div class="hu-stat"><span>Coolant</span><strong>88 °C</strong></div>
+              <div class="hu-stat"><span>Battery</span><strong>14.1 V</strong></div>
+              <div class="hu-stat"><span>Plate</span><strong>ICT · Plain</strong></div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="hu-box" style="flex:1;">
+              <div style="font-size:11px; color:var(--dim); text-transform:uppercase;">Music Waves Visualizer</div>
+              <div style="font-size:14px; font-weight:600; margin-top:6px;">Iridescent Multi-Ribbon</div>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">Web Audio ambient night-drive demo</div>
+            </div>
+            <div class="hu-box">
+              <div style="font-size:11px; color:var(--dim); text-transform:uppercase;">Engine Diagnostics</div>
+              <div style="font-size:14px; font-weight:600; margin-top:4px;">12 Simulated OBD-II Gauges</div>
+              <div style="font-size:12px; color:var(--accent); margin-top:2px;">Tap-to-explain &amp; Fault Code Preview</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Highlights -->
+    <section id="highlights">
+      <div class="section-head">
+        <h2>v1.0.0 Highlights</h2>
+        <p>Everything built into the initial public release of Ignes.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="glass card">
+          <h3>32 Studio Car Models</h3>
+          <p>Honda, Suzuki, Toyota, Kia, Hyundai, Changan &amp; MG with 12 glossy paint presets + custom colour picker, specular reflections &amp; floor shadows.</p>
+        </div>
+        <div class="glass card">
+          <h3>Custom Alloy Wheels</h3>
+          <p>Original + 6 spoke styles (Six-spoke, Twin five-spoke, Ten-spoke, Mesh, Five-spoke, Turbine) in 10 metallic finishes mapped to wheel coordinates.</p>
+        </div>
+        <div class="glass card">
+          <h3>Perspective Plates &amp; Flares</h3>
+          <p>Real-time warped front plates for Islamabad (ICT), Punjab, Karachi (Sindh), and Plain—plus blue-white optical headlight bloom &amp; night mode.</p>
+        </div>
+        <div class="glass card">
+          <h3>Music Waves &amp; 7 Themes</h3>
+          <p>Iridescent multi-ribbon canvas visualiser with optional Web Audio night-drive demo track, paired with 7 calibrated colour themes.</p>
+        </div>
+        <div class="glass card">
+          <h3>Sport Mode &amp; Diagnostics</h3>
+          <p>Curved RPM tachometer, shift-light bar, 0–60/80/100 timer with best times, 12 simulated OBD-II gauges, tooltips &amp; fault-code clearing.</p>
+        </div>
+        <div class="glass card">
+          <h3>Welcome Audio &amp; Panel Tech</h3>
+          <p>3 chimes (glass, deep, rise), goodbye chime, 40 brand voices, 94 driver names, 40 airline greetings, 15 logos, Z icon, 127.0.0.1 server &amp; ACC auto-start.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & APK Details -->
+    <section id="download">
+      <div class="glass download-card">
+        <div>
+          <span class="eyebrow">Verified Release · v1.0.0</span>
+          <h2 style="font-size:clamp(1.7rem, 3.2vw, 2.3rem); letter-spacing:-0.03em; margin-bottom:12px;">
+            Download Ignes for Android Head Units
+          </h2>
+          <p style="color:var(--muted); margin-bottom:22px;">
+            Verified v1 + v2 + v3 signed APK built for <code>sensorLandscape</code> Android panels (Android 6.0 – 14).
+          </p>
+          <a href="https://www.mediafire.com/file/wdr7uunif66ds76/Ignes.apk/file" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            DOWNLOAD IGNES APK
+          </a>
+        </div>
+
+        <div class="glass" style="padding:18px;">
+          <table class="apk-table">
+            <tr><td>File</td><td><code>Ignes.apk</code></td></tr>
+            <tr><td>Size</td><td>7.21 MB (7,555,357 bytes)</td></tr>
+            <tr><td>Package</td><td><code>app.ignes.panel</code></td></tr>
+            <tr><td>Version</td><td>1.0.0 (versionCode 1)</td></tr>
+            <tr><td>Android</td><td>6.0 – 14 (minSdk 23, targetSdk 34)</td></tr>
+            <tr><td>Orientation</td><td><code>sensorLandscape</code></td></tr>
+            <tr><td>Signing</td><td>Verified v1 + v2 + v3</td></tr>
+            <tr>
+              <td>SHA-256</td>
+              <td>
+                <span id="shaText" style="font-family:var(--mono); font-size:11px;">77A97E58442AF053E44D57DD81B22899F13EBFE787159FEAAA0403282EE78E0E</span>
+                <button class="copy-btn" id="copyShaBtn" type="button">Copy</button>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation & Notes -->
+    <section id="install">
+      <div class="section-head">
+        <h2>Installation</h2>
+        <p>Three simple steps to get Ignes running on your head unit.</p>
+      </div>
+
+      <div class="steps">
+        <div class="glass step">
+          <span class="step-num">1</span>
+          <h4 style="margin-bottom:6px;">Download Ignes.apk</h4>
+          <p style="font-size:13.5px; color:var(--muted);">Download <code>Ignes.apk</code> onto a USB drive or directly onto your Android head unit.</p>
+        </div>
+        <div class="glass step">
+          <span class="step-num">2</span>
+          <h4 style="margin-bottom:6px;">Install on Panel or ADB</h4>
+          <p style="font-size:13.5px; color:var(--muted);">
+            Install via your panel's file manager (allow unknown sources), or over ADB:
+            <br/><code>adb install -r Ignes.apk</code>
+            <button class="copy-btn" id="copyAdbBtn" type="button">Copy</button>
+          </p>
+        </div>
+        <div class="glass step">
+          <span class="step-num">3</span>
+          <h4 style="margin-bottom:6px;">Set as Home Launcher</h4>
+          <p style="font-size:13.5px; color:var(--muted);">Launch <strong>Ignes</strong> and optionally set it as your default <strong>Home</strong> launcher in Android settings.</p>
+        </div>
+      </div>
+
+      <div class="glass notes-box">
+        <div><strong>Demo Telemetry:</strong> Speed, OBD-II gauges, Sport timer, and map route animation currently run in offline demo/simulation mode rather than connecting to physical Bluetooth ELM327 adapters, hardware GPS, or system <code>MediaSession</code>.</div>
+        <div><strong>Web Preview &amp; Licensing:</strong> Run locally from source with <code>python web/server.py 8787</code> (<code>?panel=1</code> for edge-to-edge panel mode). Source code is MIT-licensed; Figtree font is SIL OFL 1.1; car brand names, logos, imagery, and voice clips remain property of their respective owners.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-row">
+      <div><strong>Ignes v1.0.0</strong> · <code>app.ignes.panel</code></div>
+      <div>© <span id="yr"></span> Ignes. Offline-first Android Car Dashboard.</div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      document.getElementById('yr').textContent = new Date().getFullYear();
+
+      const now = new Date();
+      document.getElementById('dashClock').textContent =
+        String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+
+      document.getElementById('themeSwitcher').addEventListener('click', e => {
+        const btn = e.target.closest('.pill');
+        if (!btn) return;
+        document.querySelectorAll('#themeSwitcher .pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.documentElement.style.setProperty('--accent', btn.dataset.hex);
+        document.documentElement.style.setProperty('--accent-rgb', btn.dataset.rgb);
+        document.getElementById('activeThemeName').textContent = btn.dataset.name;
+      });
+
+      function copyWithFeedback(btn, text) {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = orig; }, 1400);
+        });
+      }
+
+      document.getElementById('copyShaBtn').addEventListener('click', function () {
+        copyWithFeedback(this, document.getElementById('shaText').textContent.trim());
+      });
+
+      document.getElementById('copyAdbBtn').addEventListener('click', function () {
+        copyWithFeedback(this, 'adb install -r Ignes.apk');
+      });
+    })();
+  </script>
+</body>
+</html>
